@@ -126,10 +126,20 @@ export function Shuriken() {
 }
 
 /** Nine tails of chakra fanning out as the charge rises: one more tail every ~11%. Abstract flames, no creature. */
-export function Tails() {
+const BEASTS = ['shukaku', 'matatabi', 'isobu', 'son goku', 'kokuo', 'saiken', 'chomei', 'gyuki', 'kurama']
+
+export function Tails({ p }: { p: number }) {
   const { on } = useNaruto()
   if (!on) return null
+  const n = Math.min(9, Math.floor(p * 9 + 0.0001))
   return (
+    <>
+    {n > 0 && (
+      <p className="beast" aria-hidden="true">
+        <span className="beast__k">{n} {n === 1 ? 'tail' : 'tails'}</span>
+        <motion.b key={n} initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>{BEASTS[n - 1]}</motion.b>
+      </p>
+    )}
     <svg className="tails" viewBox="-200 -200 400 220" aria-hidden="true">
       {Array.from({ length: 9 }, (_, i) => {
         const a = -160 + i * 17.5
@@ -140,5 +150,6 @@ export function Tails() {
         )
       })}
     </svg>
+    </>
   )
 }

@@ -64,7 +64,7 @@ export function Finale() {
   return (
     <section className="finale" aria-labelledby="contact-h" style={{ '--p': power } as React.CSSProperties} data-fired={fired ? 'on' : undefined}>
       <span className="finale__beam" key={fired} aria-hidden="true" />
-      <Tails />
+      <Tails p={power} />
       <div className="container finale__inner">
         <p className="kicker"><N naruto="last chapter: gather your chakra" plain="get in touch" /></p>
         <h2 id="contact-h">got a problem nobody owns? <span className="accent">send it my way.</span></h2>

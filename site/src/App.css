@@ -473,3 +473,6 @@ main, .footer, footer { position: relative; z-index: 1; }
 .tail { fill: color-mix(in oklab, var(--color-accent) 70%, var(--color-accent-2)); opacity: clamp(0, calc(var(--p, 0) * 9 - var(--i)), 0.85); transform-origin: 0 0; scale: clamp(0.2, calc(var(--p, 0) * 9 - var(--i)), 1); filter: drop-shadow(0 0 12px var(--color-accent)); transition: opacity 0.2s, scale 0.3s var(--ease-out); animation: lick 1.6s ease-in-out calc(var(--i) * -0.18s) infinite alternate; }
 @keyframes lick { from { rotate: -6deg; } to { rotate: 6deg; } }
 @media (prefers-reduced-motion: reduce) { .tail { animation: none; } }
+.beast { position: absolute; right: calc(8% + min(23vw, 280px)); bottom: calc(10% + min(30vw, 330px)); translate: 50% 0; display: grid; justify-items: center; gap: 2px; margin: 0; pointer-events: none; z-index: 1; }
+.beast__k { font: 400 0.75rem/1 var(--font-outlier); color: var(--color-muted); }
+.beast b { font: 400 clamp(1.6rem, 2.6vw, 2.4rem)/1 var(--font-display); color: var(--color-accent); text-shadow: 0 0 18px color-mix(in oklab, var(--color-accent) 60%, transparent); }
