@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { animate, useInView, useReducedMotion } from 'motion/react'
-import { capabilities, caseStudy, missions, powerLevels, techniques } from './content'
+import { builds, capabilities, caseStudy, missions, powerLevels, principles, techniques } from './content'
 import { N, useNaruto } from './naruto'
 
 export function Marquee() {
@@ -104,8 +104,8 @@ function Visual({ name }: { name: string }) {
       ))}
     </ol>
   )
-  const steps = name === 'bonaca'
-    ? ['phone otp', 'family consent', 'wearables', 'trends', 'play store']
+  const steps = name === 'kitchenledger'
+    ? ['fastify gateway', 'auth service', 'inventory service', 'finance service', 'ai service + celery', 'notifications', 'rabbitmq events', 'postgres row-level security']
     : ['story analyst', 'scriptwriter', 'character designer', 'director', 'animator', 'audio', 'editor', 'critic']
   return (
     <ol className="pipe">
@@ -154,6 +154,51 @@ export function Missions() {
           </li>
         ))}
       </ol>
+      <Builds />
+    </section>
+  )
+}
+
+export function Builds() {
+  return (
+    <div className="builds">
+      <p className="builds__head">more builds</p>
+      <ul className="builds__grid">
+        {builds.map((b, i) => (
+          <li className="build" key={b.name} onPointerMove={spot} data-reveal style={{ '--i': i } as CSSProperties}>
+            <span className={`badge badge--${b.status.replace(' ', '-')}`}>{b.status}</span>
+            <h3>{b.name}</h3>
+            <p>{b.line}</p>
+            <span className="readout">{b.stack}</span>
+            {b.link && <a href={b.link} target="_blank" rel="noopener noreferrer">code</a>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+export function About() {
+  return (
+    <section className="section container" id="about" aria-labelledby="about-h">
+      <p className="kicker"><N naruto="my ninja way" plain="how i work" /></p>
+      <h2 id="about-h">about</h2>
+      <div className="about">
+        <p className="about__lead">
+          I like the parts of a system where mistakes cost real money. For four years at Deutsche Bank I worked on a routing engine moving
+          20–30 million payments a day. Outside work I take products from idea to production on a near-zero budget, with AI agents doing
+          the typing and me owning the design.
+        </p>
+        <ol className="principles">
+          {principles.map(([h, t], i) => (
+            <li key={h} data-reveal style={{ '--i': i } as CSSProperties}>
+              <span className="principles__n">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{h}</h3>
+              <p>{t}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   )
 }

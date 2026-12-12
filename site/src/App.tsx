@@ -5,7 +5,8 @@ import { Hero } from './Hero'
 import { ChakraBar, Finale, KiCursor } from './Fx'
 import { N, NarutoProvider, NarutoToggle } from './naruto'
 import { arcs, person } from './content'
-import { Capabilities, Marquee, Missions, PowerLevels } from './Sections'
+import { About, Capabilities, Marquee, Missions, PowerLevels } from './Sections'
+import { CaseFiles } from './CaseFiles'
 import './App.css'
 
 function useReveals() {
@@ -51,9 +52,10 @@ export default function App() {
           <a className="nav__mark" href="#top">{person.name}</a>
           <nav aria-label="Sections">
             <ul className="nav__links">
-              <li><a href="#capabilities">skills</a></li>
-              <li><a href="#missions">projects</a></li>
               <li><a href="#arcs">experience</a></li>
+              <li><a href="#cases">case files</a></li>
+              <li><a href="#missions">projects</a></li>
+              <li><a href="#about">about</a></li>
             </ul>
           </nav>
           <NarutoToggle />
@@ -64,16 +66,7 @@ export default function App() {
       <main id="main">
         <Hero />
         <Marquee />
-        <Capabilities />
         <PowerLevels />
-        <Missions />
-
-        <section className="section container" aria-labelledby="wire-h">
-          <p className="kicker">interactive: pick a system, then any component</p>
-          <h2 id="wire-h">how i build systems</h2>
-          <p className="section__lead">Three systems I own or built: a bank payment rail, a live health product, and the agent-driven loop I ship with.</p>
-          <SystemMap />
-        </section>
 
         <section className="section container" id="arcs" aria-labelledby="arcs-h">
           <p className="kicker"><N naruto="the story so far, told in arcs" plain="where i have worked" /></p>
@@ -81,6 +74,18 @@ export default function App() {
           <Arcs />
         </section>
 
+        <CaseFiles />
+        <Missions />
+
+        <section className="section container" id="systems" aria-labelledby="wire-h">
+          <p className="kicker">interactive: pick a system, then any component</p>
+          <h2 id="wire-h">how i build systems</h2>
+          <p className="section__lead">Three systems I worked on or built: a bank payment rail, a live health product, and the agent-driven loop I ship with.</p>
+          <SystemMap />
+        </section>
+
+        <Capabilities />
+        <About />
         <Finale />
       </main>
 
