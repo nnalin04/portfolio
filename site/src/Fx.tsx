@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion, useScroll, useSpring } from 'motion/react'
 import { person } from './content'
 import { N } from './naruto'
+import { Seals, Shuriken, Sphere, Tails } from './NarutoWorld'
 
 export function ChakraBar() {
   const { scrollYProgress } = useScroll()
@@ -30,7 +31,7 @@ export function KiCursor() {
     el.hidden = false
     return () => { removeEventListener('pointermove', move); cancelAnimationFrame(raf) }
   }, [])
-  return <div className="kicursor" ref={ref} hidden aria-hidden="true"><span /></div>
+  return <div className="kicursor" ref={ref} hidden aria-hidden="true"><span /><Shuriken /></div>
 }
 
 // The finale: hold the button to charge, release at full power to fire a beam across the screen.
@@ -63,6 +64,7 @@ export function Finale() {
   return (
     <section className="finale" aria-labelledby="contact-h" style={{ '--p': power } as React.CSSProperties} data-fired={fired ? 'on' : undefined}>
       <span className="finale__beam" key={fired} aria-hidden="true" />
+      <Tails />
       <div className="container finale__inner">
         <p className="kicker"><N naruto="last chapter: gather your chakra" plain="get in touch" /></p>
         <h2 id="contact-h">got a problem nobody owns? <span className="accent">send it my way.</span></h2>
@@ -74,8 +76,10 @@ export function Finale() {
             onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); on() } }} onKeyUp={off} onBlur={off}
           >
             <span className="hold__fill" aria-hidden="true" />
+            <Sphere />
             <span className="hold__text">{fired ? 'again? press and hold' : 'press and hold me'}</span>
           </button>
+          <Seals p={power} />
           <span className="readout"><N naruto="chakra" plain="charge" /> {Math.round(power * 100)}%{power === 0 && !fired && ' (keep holding until 100)'}</span>
         </div>
         <p className="finale__where">{person.place}. Remote or on site, wherever the problem is.</p>

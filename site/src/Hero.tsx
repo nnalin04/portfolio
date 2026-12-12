@@ -36,8 +36,11 @@ function KiField() {
       c.x += (t.x - c.x) * 0.04; c.y += (t.y - c.y) * 0.04
       charge = held ? Math.min(1, charge + 0.03) : charge * 0.97
       ctx.globalCompositeOperation = 'source-over'
-      ctx.fillStyle = 'rgba(10, 8, 18, 0.22)'
+      // fade old trails to transparent (not to dark) so the background world shows through
+      ctx.globalCompositeOperation = 'destination-out'
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.22)'
       ctx.fillRect(0, 0, w, h)
+      ctx.globalCompositeOperation = 'source-over'
       ctx.globalCompositeOperation = 'lighter'
       for (const p of ps) {
         if (!still) { p.a += p.s * 0.004 * (1 + charge * 6); p.r += (charge > 0.3 ? -1.6 : 0.25) * (0.5 + p.z) }

@@ -3,6 +3,7 @@ import { motion, useScroll, useReducedMotion } from 'motion/react'
 import { SystemMap } from './SystemMap'
 import { Hero } from './Hero'
 import { ChakraBar, Finale, KiCursor } from './Fx'
+import { NarutoWorld } from './NarutoWorld'
 import { N, NarutoProvider, NarutoToggle } from './naruto'
 import { arcs, person } from './content'
 import { About, Capabilities, Marquee, Missions, PowerLevels } from './Sections'
@@ -47,6 +48,7 @@ export default function App() {
       <a className="skip" href="#main">Skip to content</a>
       <ChakraBar />
       <KiCursor />
+      <NarutoWorld />
       <header className="nav">
         <div className="container nav__row">
           <a className="nav__mark" href="#top">{person.name}</a>

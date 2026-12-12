@@ -424,3 +424,52 @@ a:not(.btn):hover { text-decoration-color: var(--color-accent); }
 .nnote { font-size: var(--text-sm); color: var(--color-muted); }
 .nnote em { color: var(--color-ink-2); }
 @media (max-width: 40rem) { .cf__card { padding: var(--space-md); } .cf-vis { padding: var(--space-md); } }
+
+/* naruto-world test branch: the hidden-village night, seals, sphere, shuriken, smoke */
+:root { --world-night: oklch(14% 0.04 280); --world-far: oklch(22% 0.05 285); --world-stone: oklch(30% 0.04 60); --world-roof: oklch(10% 0.03 285); --world-leaf: oklch(72% 0.16 140); --world-moon: oklch(93% 0.05 85); }
+main, .footer, footer { position: relative; z-index: 1; }
+.world { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: clip; background: radial-gradient(120% 80% at 70% 10%, color-mix(in oklab, var(--color-accent) 10%, transparent), transparent 60%); }
+.world__moon { position: absolute; top: 9vh; right: 12vw; width: clamp(90px, 12vw, 180px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 38%, var(--world-moon), color-mix(in oklab, var(--world-moon) 70%, var(--color-accent)) 70%); box-shadow: 0 0 120px 30px color-mix(in oklab, var(--world-moon) 18%, transparent); opacity: 0.45; }
+.world__layer { position: absolute; inset: auto 0 0 0; width: 100%; height: 70vh; }
+.world__far { fill: var(--world-far); opacity: 0.55; }
+.world__cliff { fill: var(--world-stone); opacity: 0.5; }
+.world__head path { fill: color-mix(in oklab, var(--world-stone) 80%, white 6%); opacity: 0.55; }
+.world__head .world__carve { fill: none; stroke: var(--world-night); stroke-width: 3; stroke-linecap: round; opacity: 0.6; }
+.world__roofs { fill: var(--world-roof); }
+.world__lantern { fill: var(--color-accent); filter: drop-shadow(0 0 6px var(--color-accent)); animation: lantern 3s ease-in-out calc(var(--i) * -0.4s) infinite alternate; }
+@keyframes lantern { to { opacity: 0.45; } }
+.world__leaves { position: absolute; inset: 0; }
+.leaf { position: absolute; top: -40px; left: var(--x); color: var(--world-leaf); opacity: 0.55; scale: var(--s); animation: fall var(--d) linear var(--delay) infinite; }
+.leaf svg { display: block; animation: sway calc(var(--d) / 3) ease-in-out var(--delay) infinite alternate; }
+@keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+@keyframes sway { from { transform: translateX(calc(var(--sway) * -1)) rotate(-25deg); } to { transform: translateX(var(--sway)) rotate(25deg); } }
+
+.section h2 { position: relative; }
+.poof { position: absolute; left: -0.2em; top: 50%; width: 3.4em; height: 3.4em; translate: 0 -50%; border-radius: 50%; pointer-events: none; background:
+  radial-gradient(circle at 30% 40%, color-mix(in oklab, var(--color-ink) 55%, transparent) 0 18%, transparent 19%),
+  radial-gradient(circle at 60% 30%, color-mix(in oklab, var(--color-ink) 45%, transparent) 0 22%, transparent 23%),
+  radial-gradient(circle at 55% 65%, color-mix(in oklab, var(--color-ink) 50%, transparent) 0 20%, transparent 21%),
+  radial-gradient(circle at 25% 70%, color-mix(in oklab, var(--color-ink) 40%, transparent) 0 16%, transparent 17%);
+  filter: blur(6px); animation: poof 0.9s var(--ease-out) forwards; }
+@keyframes poof { from { scale: 0.3; opacity: 1; } to { scale: 1.8; opacity: 0; } }
+
+.seals { display: flex; align-items: baseline; gap: var(--space-sm); margin: 0; min-height: 2.6rem; }
+.seals__k { font: 400 0.75rem/1 var(--font-outlier); color: var(--color-muted); }
+.seals b { font: 400 clamp(1.8rem, 3vw, 2.6rem)/1 var(--font-display); color: var(--chakra); display: inline-block; }
+
+.hold { position: relative; }
+.sphere { position: absolute; right: -12px; top: 50%; width: calc(14px + var(--p, 0) * 46px); aspect-ratio: 1; translate: 50% -50%; border-radius: 50%; background: radial-gradient(circle, white 0 12%, var(--chakra) 45%, transparent 70%); box-shadow: 0 0 calc(var(--p, 0) * 40px) var(--chakra); opacity: calc(0.25 + var(--p, 0)); pointer-events: none; }
+.sphere span { position: absolute; inset: 8%; border-radius: 50%; background: conic-gradient(from 0deg, transparent, white 15%, transparent 30%, color-mix(in oklab, white 70%, var(--chakra)) 55%, transparent 70%); animation: spin 0.6s linear infinite; mix-blend-mode: screen; }
+.sphere span + span { inset: 22%; animation-duration: 0.4s; animation-direction: reverse; }
+@keyframes spin { to { rotate: 1turn; } }
+
+.shuriken { position: absolute; left: -11px; top: -11px; color: var(--color-ink-2); animation: spin 1.4s linear infinite; }
+.kicursor:has(.shuriken) span { opacity: 0.5; }
+.kicursor.is-hot .shuriken { animation-duration: 0.35s; color: var(--chakra); }
+
+@media (prefers-reduced-motion: reduce) { .world__lantern, .sphere span, .shuriken, .poof { animation: none; } }
+.finale { position: relative; }
+.tails { position: absolute; right: 8%; bottom: 10%; width: min(46vw, 560px); pointer-events: none; z-index: 0; overflow: visible; }
+.tail { fill: color-mix(in oklab, var(--color-accent) 70%, var(--color-accent-2)); opacity: clamp(0, calc(var(--p, 0) * 9 - var(--i)), 0.85); transform-origin: 0 0; scale: clamp(0.2, calc(var(--p, 0) * 9 - var(--i)), 1); filter: drop-shadow(0 0 12px var(--color-accent)); transition: opacity 0.2s, scale 0.3s var(--ease-out); animation: lick 1.6s ease-in-out calc(var(--i) * -0.18s) infinite alternate; }
+@keyframes lick { from { rotate: -6deg; } to { rotate: 6deg; } }
+@media (prefers-reduced-motion: reduce) { .tail { animation: none; } }
