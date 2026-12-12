@@ -19,7 +19,7 @@ export const scouter = [
 
 export const capabilities = [
   { key: 'backend', title: 'backend & payments', line: 'Kafka, IBM MQ, mTLS and HSM. Money moves exactly once.', proof: 'deutsche bank, moniepoint' },
-  { key: 'ai', title: 'ai agents', line: 'LangGraph and CrewAI pipelines, structured output, agents that ship code.', proof: 'atlas, ai film studio' },
+  { key: 'ai', title: 'ai agents', line: 'Claude Code agents and skills that ship real code, and LLM parsing with structured output.', proof: 'bonaca, ai resume builder' },
   { key: 'mobile', title: 'mobile & frontend', line: 'Expo apps and React products, from wireframe to store listing.', proof: 'bonaca, resume builder' },
   { key: 'cloud', title: 'cloud & devops', line: 'GCP, Oracle Cloud, Docker, OpenShift, CI templates teams adopt.', proof: 'two dozen services migrated in weeks' },
   { key: 'product', title: 'product, end to end', line: 'Spec, build, payments, launch. I sit with the problem, not the ticket.', proof: 'technical co-founder' },
@@ -61,37 +61,15 @@ export const missions = [
     live: 'https://resume-builder-black-nu.vercel.app',
     code: 'https://github.com/nnalin04/Resume-Builder',
   },
-  {
-    rank: 'a',
-    name: 'atlas',
-    line: 'Multi-agent equity investing for the NSE: signals first, then a reasoned trade.',
-    stack: 'python, crewai, claude',
-    code: 'https://github.com/nnalin04/atlas-trading-system',
-  },
-  {
-    rank: 'a',
-    name: 'kitchenledger',
-    line: 'Multi-tenant restaurant SaaS for inventory, finance and staff, piloting in a live restaurant. Microservices over RabbitMQ, Postgres row-level security per tenant.',
-    stack: 'spring boot, fastify, fastapi, rabbitmq',
-    code: 'https://github.com/nnalin04/kitchen-ledger',
-  },
 ]
 
 export const arcs = [
-  { years: 'dec 2026 to now', name: 'building', arc: true, role: 'side products, available for roles', line: 'Shipping KitchenLedger and Bonaca while I look for my next backend or forward-deployed role.' },
+  { years: 'dec 2026 to now', name: 'building', arc: true, role: 'side products, available for roles', line: 'Shipping Bonaca while I look for my next backend or forward-deployed role.' },
   { years: 'oct to dec 2026', name: 'moniepoint', arc: true, role: 'senior backend engineer, lifestyle team, remote', line: 'Backend for the gift-card product in Java and Spring Boot. Productive on a new codebase, domain and cloud stack within weeks.' },
   { years: '2022 to 2026', name: 'deutsche bank', arc: true, role: 'associate engineer, corporate bank, Pune', line: 'A cross-border payment routing engine moving 20–30 million transactions a day: Swiss clearing, Kafka, IBM MQ, Ignite, OpenShift. The case files below open five of the projects.' },
   { years: '2021 to 2022', name: 'promobi tech', arc: true, role: 'product engineer, Scalefusion, Pune', line: 'Scalefusion, an enterprise mobile device management platform. I built remote device-settings control inside Android Work Profile, which onboarded a customer with 1,500+ devices; JWT APIs under TDD (+35% coverage, −40% defects); uptime from about 98% to 99.9%.' },
   { years: '2022', name: 'scaler', arc: false, role: 'specialisation in software development', line: '' },
   { years: '2014 to 2018', name: 'kiit bhubaneswar', arc: false, role: 'B.Tech, computer science', line: '' },
-]
-
-export const builds = [
-  { name: 'ai film studio', status: 'built', line: 'Eight LangGraph agents turn a novel into an animated episode on Vertex AI.', stack: 'langgraph, gemini, imagen, veo', link: 'https://github.com/nnalin04/AI-Powered-Novel-to-Video-Generator' },
-  { name: 'carewatch', status: 'hackathon', line: 'Dementia-care platform: Wear OS watch app, React dashboard, Java backend, medication reminders. Recognised for innovation at a global hackathon.', stack: 'wear os, react, java' },
-  { name: 'aarogya ai', status: 'in development', line: 'Health app for Indian users: thali photo recognition, diets from medical reports, and a chat assistant grounded in ICMR-NIN guidelines with RAG.', stack: 'expo, fastapi, claude, rag' },
-  { name: 'sysarena', status: 'planned', line: 'Gamified system design: drag in load balancers, caches and queues, press simulate, and watch where the system breaks.', stack: 'react flow, simpy, redis, websockets' },
-  { name: 'hospital analytics', status: 'completed', line: 'Star-schema warehouse, 15-chart EDA, readmission-risk models and a 7-page interactive dashboard.', stack: 'sql, python, scikit-learn' },
 ]
 
 export const principles = [

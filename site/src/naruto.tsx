@@ -34,9 +34,8 @@ export function NarutoNote() {
   if (!on) return null
   return (
     <p className="nnote">
-      <span className="nnote__tag">anime theme</span>
-      This site nods to <em>Naruto</em>, the anime: energy is <b>chakra</b>, projects are ranked like ninja <b>missions</b> (S is hardest), and my career reads as story <b>arcs</b>.{' '}
-      <button type="button" className="nnote__off" onClick={toggle}>Prefer it plain? Turn it off.</button>
+      A fan of <em>Naruto</em>, so you'll spot a few nods: chakra, missions ranked S to B, career arcs.{' '}
+      <button type="button" className="nnote__off" onClick={toggle}>Switch them off</button>
     </p>
   )
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { animate, useInView, useReducedMotion } from 'motion/react'
-import { builds, capabilities, caseStudy, missions, powerLevels, principles, techniques } from './content'
+import { capabilities, caseStudy, missions, powerLevels, principles, techniques } from './content'
 import { N, useNaruto } from './naruto'
 
 export function Marquee() {
@@ -86,32 +86,9 @@ export function PowerLevels() {
   )
 }
 
-const atlasLog = [
-  ['technical', 'sma 50/200 trend regime, rsi filter', 'signal'],
-  ['fundamental', 'valuation and quality', 'context'],
-  ['sentiment', 'news sentiment', 'context'],
-  ['shareholding', 'promoter, fii, dii, pledge', 'context'],
-  ['crew', 'rationale from past lessons', 'decide'],
-]
-
 function Visual({ name }: { name: string }) {
-  if (name === 'ai resume builder') return <img src="/work/resume-builder.jpg" alt="The live Resume Builder landing page" width={1440} height={900} loading="lazy" />
   if (name === 'bonaca') return <img src="/work/bonaca.jpg" alt="The bonaca.in home page: Parents getting older? Stay on top of their wellbeing." width={1440} height={900} loading="lazy" />
-  if (name === 'atlas') return (
-    <ol className="term">
-      {atlasLog.map(([a, b, c], i) => (
-        <li key={a} style={{ '--i': i } as CSSProperties}><span className="term__agent">{a}</span><span>{b}</span><span className={c === 'decide' ? 'term__buy' : 'term__ok'}>{c}</span></li>
-      ))}
-    </ol>
-  )
-  const steps = name === 'kitchenledger'
-    ? ['fastify gateway', 'auth service', 'inventory service', 'finance service', 'ai service + celery', 'notifications', 'rabbitmq events', 'postgres row-level security']
-    : ['story analyst', 'scriptwriter', 'character designer', 'director', 'animator', 'audio', 'editor', 'critic']
-  return (
-    <ol className="pipe">
-      {steps.map((s, i) => <li key={s} style={{ '--i': i } as CSSProperties}>{s}</li>)}
-    </ol>
-  )
+  return <img src="/work/resume-builder.jpg" alt="The live Resume Builder landing page" width={1440} height={900} loading="lazy" />
 }
 
 const RANK_NOTE: Record<string, string> = { s: 's-rank mission, the hardest kind', a: 'a-rank mission', b: 'b-rank mission' }
@@ -154,27 +131,7 @@ export function Missions() {
           </li>
         ))}
       </ol>
-      <Builds />
     </section>
-  )
-}
-
-export function Builds() {
-  return (
-    <div className="builds">
-      <p className="builds__head">more builds</p>
-      <ul className="builds__grid">
-        {builds.map((b, i) => (
-          <li className="build" key={b.name} onPointerMove={spot} data-reveal style={{ '--i': i } as CSSProperties}>
-            <span className={`badge badge--${b.status.replace(' ', '-')}`}>{b.status}</span>
-            <h3>{b.name}</h3>
-            <p>{b.line}</p>
-            <span className="readout">{b.stack}</span>
-            {b.link && <a href={b.link} target="_blank" rel="noopener noreferrer">code</a>}
-          </li>
-        ))}
-      </ul>
-    </div>
   )
 }
 
