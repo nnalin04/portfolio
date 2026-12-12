@@ -60,7 +60,59 @@ export function NarutoWorld() {
   )
 }
 
-/** A substitution-style puff of smoke the first time each section heading scrolls in. */
+/** The area the element's content actually covers (a heading's text, not its full-width box). */
+function contentRect(el: Element) {
+  if (el.tagName === 'H2') {
+    const r = document.createRange()
+    r.selectNodeContents(el)
+    return r.getBoundingClientRect()
+  }
+  return el.getBoundingClientRect()
+}
+
+/** Shadow-clone style smoke: round cloud puffs billow out around `el`, hold, then drift and fade, while `el` appears out of them. */
+export function poof(el: Element) {
+  const box = contentRect(el)
+  if (!box.width) return
+  const cloud = document.createElement('div')
+  cloud.className = 'poof'
+  cloud.setAttribute('aria-hidden', 'true')
+  Object.assign(cloud.style, { left: `${box.left + scrollX}px`, top: `${box.top + scrollY}px`, width: `${box.width}px`, height: `${box.height}px` })
+  const n = Math.round(Math.min(22, 8 + box.width / 70))
+  const base = Math.max(54, Math.min(120, box.height * 1.1))
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('span')
+    p.className = 'puff'
+    // spread puffs along the element, mostly on its edge, so the cloud wraps it
+    const t = n === 1 ? 0.5 : i / (n - 1)
+    const x = t * box.width + (Math.random() - 0.5) * base * 0.6
+    const y = box.height / 2 + (i % 2 ? -1 : 1) * box.height * (0.25 + Math.random() * 0.35)
+    const size = base * (0.7 + Math.random() * 0.7)
+    Object.assign(p.style, { left: `${x - size / 2}px`, top: `${y - size / 2}px`, width: `${size}px`, height: `${size}px` })
+    const dx = (x - box.width / 2) / box.width * 60 + (Math.random() - 0.5) * 30
+    const dy = (i % 2 ? -1 : 1) * (20 + Math.random() * 30)
+    // puffs stay opaque so they merge into one cloud; the cloud as a whole fades below
+    p.animate([
+      { transform: 'scale(0.05)' },
+      { transform: 'scale(1.08)', offset: 0.16 },
+      { transform: 'scale(1)', offset: 0.5 },
+      { transform: `translate(${dx}px, ${dy}px) scale(1.4)` },
+    ], { duration: 2200, delay: Math.random() * 140, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' })
+    cloud.appendChild(p)
+  }
+  document.body.appendChild(cloud)
+  cloud.animate([{ opacity: 1 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }], { duration: 2300, easing: 'ease-in', fill: 'both' })
+  el.animate([
+    { opacity: 0, filter: 'blur(10px)' },
+    { opacity: 0, filter: 'blur(10px)', offset: 0.3 },
+    { opacity: 1, filter: 'blur(0)' },
+  ], { duration: 900, easing: 'ease-out' })
+  setTimeout(() => cloud.remove(), 2800)
+}
+
+const POOF_TARGETS = '.section h2, .arc h3, .mission h3, .cap h3'
+
+/** Smoke the first time each heading, card or experience entry scrolls in, and on every case-file switch. */
 function useSmokeOnHeadings(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return
@@ -68,15 +120,16 @@ function useSmokeOnHeadings(enabled: boolean) {
       for (const e of entries) {
         if (!e.isIntersecting) continue
         io.unobserve(e.target)
-        const puff = document.createElement('span')
-        puff.className = 'poof'
-        puff.setAttribute('aria-hidden', 'true')
-        e.target.appendChild(puff)
-        puff.addEventListener('animationend', () => puff.remove(), { once: true })
+        poof(e.target)
       }
-    }, { threshold: 0.6 })
-    document.querySelectorAll('.section h2').forEach((h) => io.observe(h))
-    return () => io.disconnect()
+    }, { threshold: 0.45 })
+    document.querySelectorAll(POOF_TARGETS).forEach((el) => io.observe(el))
+    const cf = document.querySelector('.cf')
+    const mo = new MutationObserver((recs) => {
+      for (const r of recs) r.addedNodes.forEach((n) => { if (n instanceof Element && n.classList.contains('cf__card')) { const h = n.querySelector('h3'); if (h) poof(h) } })
+    })
+    if (cf) mo.observe(cf, { childList: true })
+    return () => { io.disconnect(); mo.disconnect() }
   }, [enabled])
 }
 
