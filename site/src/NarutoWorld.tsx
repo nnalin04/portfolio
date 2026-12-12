@@ -27,7 +27,6 @@ export function NarutoWorld() {
   const still = useReducedMotion()
   const { scrollY } = useScroll()
   const far = useTransform(scrollY, [0, 1200], [0, 40])
-  const mid = useTransform(scrollY, [0, 1200], [0, 90])
   const near = useTransform(scrollY, [0, 1200], [0, 160])
   const moon = useTransform(scrollY, [0, 1200], [0, 120])
   const dim = useTransform(scrollY, [0, 700], [1, 0.32])
@@ -40,16 +39,6 @@ export function NarutoWorld() {
       <motion.div className="world__moon" style={{ y: moon }} />
       <motion.svg className="world__layer" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice" style={{ y: far }}>
         <path className="world__far" d="M0 420 140 330 260 380 420 270 560 360 700 300 860 380 1000 290 1160 360 1300 300 1440 350V600H0Z" />
-      </motion.svg>
-      <motion.svg className="world__layer" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice" style={{ y: mid }}>
-        {/* a carved cliff: four plain stone heads, no likeness of anyone */}
-        <path className="world__cliff" d="M880 600V330q20-60 70-70 40-50 100-40 50-40 110-10 60-30 110 10 50 0 70 60 40 20 50 80V600Z" />
-        {[960, 1060, 1160, 1260].map((x, i) => (
-          <g key={x} className="world__head" transform={`translate(${x} ${300 + (i % 2) * 14})`}>
-            <path d="M-34 70V10q0-40 34-44 34 4 34 44v60" />
-            <path className="world__carve" d="M-20 8h14M6 8h14M-10 40h20" />
-          </g>
-        ))}
       </motion.svg>
       <motion.svg className="world__layer" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice" style={{ y: near }}>
         {/* rooftops of the village, with lanterns */}
