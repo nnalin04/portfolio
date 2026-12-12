@@ -48,7 +48,15 @@ export function Finale() {
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+    // Naruto easter egg: typing "rasengan" anywhere fires the beam.
+    let typed = ''
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.length !== 1) return
+      typed = (typed + e.key.toLowerCase()).slice(-8)
+      if (typed === 'rasengan') setFired((f) => f + 1)
+    }
+    addEventListener('keydown', onKey)
+    return () => { cancelAnimationFrame(raf); removeEventListener('keydown', onKey) }
   }, [])
   const on = () => { holding.current = true }
   const off = () => { holding.current = false }

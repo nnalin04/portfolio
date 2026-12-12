@@ -96,6 +96,7 @@ const atlasLog = [
 
 function Visual({ name }: { name: string }) {
   if (name === 'ai resume builder') return <img src="/work/resume-builder.jpg" alt="The live Resume Builder landing page" width={1440} height={900} loading="lazy" />
+  if (name === 'bonaca') return <img src="/work/bonaca.jpg" alt="The bonaca.in home page: Parents getting older? Stay on top of their wellbeing." width={1440} height={900} loading="lazy" />
   if (name === 'atlas') return (
     <ol className="term">
       {atlasLog.map(([a, b, c], i) => (
@@ -127,7 +128,7 @@ function Rank({ r }: { r: string }) {
 
 export function Missions() {
   const all = [
-    { rank: caseStudy.rank, name: caseStudy.name, line: caseStudy.lines.join(' '), stack: caseStudy.role + '. spring boot, postgresql, expo, gcp', live: undefined, code: undefined },
+    { rank: caseStudy.rank, name: caseStudy.name, line: caseStudy.lines.join(' '), stack: caseStudy.role + '. spring boot, postgresql, expo, gcp', live: caseStudy.live, code: undefined },
     ...missions,
   ]
   return (
@@ -143,11 +144,13 @@ export function Missions() {
               <p>{m.line}</p>
               <span className="readout">{m.stack}</span>
               <span className="index__links">
-                {m.live && <a href={m.live}>open the app</a>}
-                {m.code ? <a href={m.code}>code</a> : <span className="readout">private repo, 649 commits</span>}
+                {m.live && <a href={m.live} target="_blank" rel="noopener noreferrer">{m.name === 'bonaca' ? 'visit bonaca.in' : 'open the app'}</a>}
+                {m.code ? <a href={m.code}>code</a> : <span className="readout">private repo, 650 commits</span>}
               </span>
             </div>
-            <div className="mission__visual"><Visual name={m.name} /></div>
+            {m.live
+              ? <a className="mission__visual mission__visual--link" href={m.live} target="_blank" rel="noopener noreferrer" aria-label={`Open ${m.name} in a new tab`}><Visual name={m.name} /><span className="mission__open">open {m.live.replace('https://', '')}</span></a>
+              : <div className="mission__visual"><Visual name={m.name} /></div>}
           </li>
         ))}
       </ol>

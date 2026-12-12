@@ -1,4 +1,4 @@
-// All portfolio copy lives here. Source of truth: CV of 2026-12-12. Never add a number that is not on the CV.
+// All portfolio copy lives here. Sources: CV of 2026-12-12, and the Bonaca repo for Bonaca figures. Never add a number neither source supports.
 export const person = {
   name: 'Nishit Nalin Srivastava',
   email: 'nnalin04@gmail.com',
@@ -11,7 +11,7 @@ export const roles = ['payment rails', 'ai agents', 'mobile apps', 'cloud infra'
 
 export const scouter = [
   ['years in production', '6'],
-  ['commits on bonaca', '649'],
+  ['commits on bonaca', '650'],
   ['saved a year', '€200k'],
   ['uptime held', '99.9%'],
 ]
@@ -23,11 +23,6 @@ export const capabilities = [
   { key: 'cloud', title: 'cloud & devops', line: 'GCP, Oracle Cloud, Docker, OpenShift, CI templates teams adopt.', proof: '25+ services migrated' },
   { key: 'product', title: 'product, end to end', line: 'Spec, build, payments, launch. I sit with the problem, not the ticket.', proof: 'technical co-founder' },
   { key: 'field', title: 'forward deployed', line: 'Dropped into a new codebase and domain, shipping within weeks.', proof: 'moniepoint, first weeks' },
-]
-
-export const lanes = [
-  { label: 'payments, at the bank', nodes: ['payment in', 'mtls + hsm', 'kafka', 'dedup cache', 'settled'] },
-  { label: 'products, now', nodes: ['spec', 'claude code agents', 'spring boot', 'expo app', 'play store'] },
 ]
 
 export const powerLevels = [
@@ -42,15 +37,16 @@ export const powerLevels = [
 export const caseStudy = {
   rank: 's',
   name: 'bonaca',
+  live: 'https://bonaca.in',
   role: 'technical co-founder',
   lines: [
     'A family health-awareness app. I own every technical layer: architecture, backend, mobile, cloud and deploys.',
     'A Spring Boot modular monolith on PostgreSQL and GCP, with phone OTP sign-in and consent-based family sharing.',
-    'An Expo app with wearable trends, now in Google Play closed testing.',
+    'An Expo app with wearable trends, live on Android at bonaca.in, iPhone in progress.',
   ],
   readouts: [
-    ['commits', '649'],
-    ['months', '~5'],
+    ['commits', '650'],
+    ['merged prs', '288'],
     ['engineers', '1, with agents'],
   ],
 }

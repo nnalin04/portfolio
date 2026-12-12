@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { motion, useScroll, useReducedMotion } from 'motion/react'
-import { Bus } from './Bus'
+import { SystemMap } from './SystemMap'
 import { Hero } from './Hero'
 import { ChakraBar, Finale, KiCursor } from './Fx'
 import { N, NarutoProvider, NarutoToggle } from './naruto'
@@ -69,10 +69,10 @@ export default function App() {
         <Missions />
 
         <section className="section container" aria-labelledby="wire-h">
-          <p className="kicker">try it: a live system diagram</p>
+          <p className="kicker">interactive: pick a system, then any component</p>
           <h2 id="wire-h">how i build systems</h2>
-          <p className="section__lead">The same discipline in both lanes: every message is delivered exactly once. Press and hold the button to push more traffic through.</p>
-          <Bus />
+          <p className="section__lead">Three systems I own or built: a bank payment rail, a live health product, and the agent-driven loop I ship with.</p>
+          <SystemMap />
         </section>
 
         <section className="section container" id="arcs" aria-labelledby="arcs-h">
