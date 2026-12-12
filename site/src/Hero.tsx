@@ -115,7 +115,7 @@ export function Hero() {
           <span className="hero__line hero__line--accent"><Words text="i'll ship the whole system." delay={0.35} /></span>
         </h1>
         <motion.div className="hero__sub" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }}>
-          <p>Backend engineer by trade, six years on payment rails. Forward deployed by nature. Lately I ship <RoleCycler /></p>
+          <p>Backend engineer by trade: six years in production, four of them on payment rails. Forward deployed by nature. Lately I ship <RoleCycler /></p>
           <div className="actions">
             <a className="btn btn--primary" href={`mailto:${person.email}`}><N naruto="start a mission" plain="work with me" /></a>
             <a className="btn btn--secondary" href="#missions">see what i've shipped</a>
