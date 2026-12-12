@@ -1,0 +1,31 @@
+[
+ {
+  "shape": "Index-First",
+  "theme": "lumen",
+  "axes": "dark/roman-serif/warm",
+  "hero": "Ledge",
+  "nav": "slab",
+  "footer": "index columns",
+  "imagery": "product diagram",
+  "photos": [],
+  "entry": "src/App.tsx",
+  "fingerprint": "8c9286",
+  "sections": [
+   "hero",
+   "figures",
+   "case+index",
+   "arcs",
+   "techniques",
+   "contact",
+   "footer"
+  ],
+  "signature": "chargeable message-bus diagram",
+  "waived": [
+   "38iii",
+   "47c"
+  ],
+  "prompt": "backend engineer portfolio, anime homage",
+  "date": "2026-12-12",
+  "mode": "build"
+ }
+]
