@@ -61,6 +61,22 @@ export const missions = [
     live: 'https://resume-builder-black-nu.vercel.app',
     code: 'https://github.com/nnalin04/Resume-Builder',
   },
+  {
+    rank: 'a',
+    name: 'kitchenledger',
+    wip: true,
+    line: 'Multi-tenant restaurant SaaS for inventory, finance and staff, piloting in a live restaurant. Microservices over RabbitMQ, Postgres row-level security per tenant.',
+    stack: 'spring boot, fastify, fastapi, rabbitmq',
+    code: 'https://github.com/nnalin04/kitchen-ledger',
+  },
+  {
+    rank: 'a',
+    name: 'atlas',
+    wip: true,
+    line: 'Multi-agent equity investing for the NSE: signals first, then a reasoned trade.',
+    stack: 'python, crewai, claude',
+    code: 'https://github.com/nnalin04/atlas-trading-system',
+  },
 ]
 
 export const arcs = [

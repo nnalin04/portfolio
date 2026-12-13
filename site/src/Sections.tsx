@@ -86,8 +86,28 @@ export function PowerLevels() {
   )
 }
 
+const atlasLog = [
+  ['technical', 'sma 50/200 trend regime, rsi filter', 'signal'],
+  ['fundamental', 'valuation and quality', 'context'],
+  ['sentiment', 'news sentiment', 'context'],
+  ['shareholding', 'promoter, fii, dii, pledge', 'context'],
+  ['crew', 'rationale from past lessons', 'decide'],
+]
+
 function Visual({ name }: { name: string }) {
   if (name === 'bonaca') return <img src="/work/bonaca.jpg" alt="The bonaca.in home page: Parents getting older? Stay on top of their wellbeing." width={1440} height={900} loading="lazy" />
+  if (name === 'atlas') return (
+    <ol className="term">
+      {atlasLog.map(([a, b, c], i) => (
+        <li key={a} style={{ '--i': i } as CSSProperties}><span className="term__agent">{a}</span><span>{b}</span><span className={c === 'decide' ? 'term__buy' : 'term__ok'}>{c}</span></li>
+      ))}
+    </ol>
+  )
+  if (name === 'kitchenledger') return (
+    <ol className="pipe">
+      {['fastify gateway', 'auth service', 'inventory service', 'finance service', 'ai service + celery', 'notifications', 'rabbitmq events', 'postgres row-level security'].map((s, i) => <li key={s} style={{ '--i': i } as CSSProperties}>{s}</li>)}
+    </ol>
+  )
   return <img src="/work/resume-builder.jpg" alt="The live Resume Builder landing page" width={1440} height={900} loading="lazy" />
 }
 
@@ -105,23 +125,24 @@ function Rank({ r }: { r: string }) {
 
 export function Missions() {
   const all = [
-    { rank: caseStudy.rank, name: caseStudy.name, line: caseStudy.lines.join(' '), stack: caseStudy.role + '. spring boot, postgresql, expo, gcp', live: caseStudy.live, code: undefined },
+    { rank: caseStudy.rank, name: caseStudy.name, line: caseStudy.lines.join(' '), stack: caseStudy.role + '. spring boot, postgresql, expo, gcp', live: caseStudy.live, code: undefined, wip: false },
     ...missions,
   ]
   return (
     <section className="section container" id="missions" aria-labelledby="missions-h">
-      <p className="kicker"><N naruto="missions, ranked like a ninja's: s is the hardest" plain="shipped, not just started" /></p>
+      <p className="kicker"><N naruto="missions, ranked like a ninja's: s is the hardest" plain="shipped, and two still being built" /></p>
       <h2 id="missions-h">projects</h2>
       <ol className="stack">
         {all.map((m, i) => (
           <li className="mission" data-reveal-mission key={m.name} style={{ '--i': i } as CSSProperties} onPointerMove={spot}>
             <div className="mission__copy">
               <Rank r={m.rank} />
+              {'wip' in m && m.wip && <span className="wip">work in progress</span>}
               <h3>{m.name}</h3>
               <p>{m.line}</p>
               <span className="readout">{m.stack}</span>
               <span className="index__links">
-                {m.live && <a href={m.live} target="_blank" rel="noopener noreferrer">{m.name === 'bonaca' ? 'visit bonaca.in' : 'open the app'}</a>}
+                {'live' in m && m.live && <a href={m.live} target="_blank" rel="noopener noreferrer">{m.name === 'bonaca' ? 'visit bonaca.in' : 'open the app'}</a>}
                 {m.code ? <a href={m.code}>code</a> : <span className="readout">private repo, 650 commits</span>}
               </span>
             </div>
