@@ -95,7 +95,7 @@ const atlasLog = [
 ]
 
 function Visual({ name }: { name: string }) {
-  if (name === 'bonaca') return <img src="/work/bonaca.jpg" alt="The bonaca.in home page: Parents getting older? Stay on top of their wellbeing." width={1440} height={900} loading="lazy" />
+  if (name === 'bonaca') return <img src={`${import.meta.env.BASE_URL}work/bonaca.jpg`} alt="The bonaca.in home page: Parents getting older? Stay on top of their wellbeing." width={1440} height={900} loading="lazy" />
   if (name === 'atlas') return (
     <ol className="term">
       {atlasLog.map(([a, b, c], i) => (
@@ -108,7 +108,7 @@ function Visual({ name }: { name: string }) {
       {['fastify gateway', 'auth service', 'inventory service', 'finance service', 'ai service + celery', 'notifications', 'rabbitmq events', 'postgres row-level security'].map((s, i) => <li key={s} style={{ '--i': i } as CSSProperties}>{s}</li>)}
     </ol>
   )
-  return <img src="/work/resume-builder.jpg" alt="The live Resume Builder landing page" width={1440} height={900} loading="lazy" />
+  return <img src={`${import.meta.env.BASE_URL}work/resume-builder.jpg`} alt="The live Resume Builder landing page" width={1440} height={900} loading="lazy" />
 }
 
 const RANK_NOTE: Record<string, string> = { s: 's-rank mission, the hardest kind', a: 'a-rank mission', b: 'b-rank mission' }
