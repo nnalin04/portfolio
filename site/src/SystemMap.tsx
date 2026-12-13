@@ -79,7 +79,7 @@ const maps: Map[] = [
       { id: 'wt', kind: 'service', x: 460, y: 300, label: 'parallel worktrees', hub: true, detail: 'Several agents work at once, each in its own git worktree, so independent changes never collide.' },
       { id: 'tdd', kind: 'service', x: 650, y: 120, label: 'tests first', detail: 'A TDD agent writes the failing test first. Testcontainers for the backend, Jest for the app.' },
       { id: 'review', kind: 'service', x: 650, y: 470, label: 'review', detail: 'Code-review and security-audit passes on every change, verified against the code before merging.' },
-      { id: 'ci', kind: 'edge', x: 820, y: 300, label: 'CI', detail: 'Six GitHub Actions workflows: backend, mobile, web, dependencies, image scanning and secret scanning.' },
+      { id: 'ci', kind: 'edge', x: 820, y: 300, label: 'CI', detail: 'Continuous integration: six GitHub Actions workflows covering backend, mobile, web, dependencies, image scanning and secret scanning.' },
       { id: 'ship', kind: 'service', x: 900, y: 120, label: 'merge + deploy', detail: 'deploy.sh builds from main, /health reports the new git SHA, and rollback.sh is one command away.' },
       { id: 'ctx', kind: 'store', x: 260, y: 470, label: 'project memory', detail: 'CLAUDE.md, 8 agents and 30 skills hold the project rules, so every agent starts with the same context.' },
     ],
