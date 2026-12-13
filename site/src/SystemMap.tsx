@@ -1,11 +1,20 @@
 import { useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 
-// Interactive system maps. Coordinates live in a 1000 x 560 box. Every fact comes from the CV or,
-// for Bonaca, from docs/ARCHITECTURE.md and the repo itself (2026-12-12).
-type Node = { id: string; x: number; y: number; label: string; detail: string; hub?: boolean }
-type Edge = [from: string, to: string, kind?: 'flow' | 'deploy']
+// Interactive system maps, drawn like a whiteboard design: flow runs left to right, and each part's
+// shape says what it is (box = service, cylinder = store, diamond = queue or cache, tall box = gateway).
+// Coordinates live in a 1000 x 560 box. Every fact comes from the CV or, for Bonaca,
+// from docs/ARCHITECTURE.md and the repo itself (2026-12-12).
+type Kind = 'client' | 'ext' | 'edge' | 'service' | 'store' | 'queue' | 'cache' | 'infra'
+type Node = { id: string; x: number; y: number; label: string; detail: string; kind: Kind; hub?: boolean }
+type Edge = [from: string, to: string, kind?: 'flow' | 'deploy', label?: string]
 type Map = { id: string; tab: string; title: string; nodes: Node[]; edges: Edge[]; stats: [string, string][] }
+
+// half width and half height of each shape, in viewBox units
+const SIZE: Record<Kind, [number, number]> = {
+  client: [78, 26], ext: [78, 26], edge: [66, 48], service: [88, 28], store: [68, 40], queue: [66, 44], cache: [74, 46], infra: [80, 22],
+}
+const LEGEND: [Kind, string][] = [['client', 'outside system'], ['edge', 'gateway'], ['service', 'service'], ['queue', 'queue'], ['cache', 'cache'], ['store', 'database']]
 
 const maps: Map[] = [
   {
@@ -13,21 +22,26 @@ const maps: Map[] = [
     tab: 'payments at deutsche bank',
     title: 'A cross-border routing engine, 20–30M payments a day',
     nodes: [
-      { id: 'sic', x: 80, y: 170, label: 'swiss clearing (sic)', detail: 'The Swiss interbank clearing system, reached over raw TCP/IP rather than an HTTP API.' },
-      { id: 'gw', x: 275, y: 170, label: 'tcp/ip gateway', detail: 'My in-house replacement for a third-party intermediary: Netty over mTLS, signed messages, session login, 30-second heartbeats, framing, acknowledgments and reprocessing. It saved about €200K a year.' },
-      { id: 'clr', x: 80, y: 430, label: 'other clearing + bank systems', detail: 'Other clearing systems and bank-side systems the engine routes between, for example Switzerland to Germany and back.' },
-      { id: 'mq', x: 275, y: 430, label: 'ibm mq', detail: 'Messaging with bank and clearing-side systems, wired through my IBM MQ consumer starter: integration by YAML.' },
-      { id: 'kafka', x: 500, y: 300, label: 'kafka', hub: true, detail: 'The backbone between the payment services after the orchestrator split, with idempotent producers from my starter library. About 35% more throughput.' },
-      { id: 'ign', x: 500, y: 490, label: 'ignite dedup cache', detail: 'Four nodes across two sites. Tracks the last offset sent per consumer group, topic and partition, so a replayed message can never pay twice. Shields about €1B in flows.' },
-      { id: 'orch', x: 725, y: 140, label: 'routing orchestrator', detail: 'Applies the routing rules that decide where each payment goes next.' },
-      { id: 'conv', x: 725, y: 300, label: 'mx → mt conversion', detail: 'Converts ISO 20022 MX messages to SWIFT MT for downstream systems.' },
-      { id: 'eod', x: 725, y: 460, label: 'end-of-day settlement', detail: 'Reassembles out-of-order MX pages and publishes MT in sequence, with a database completeness check and an error route.' },
-      { id: 'ora', x: 925, y: 460, label: 'oracle db', detail: 'The main relational store. The settlement completeness check runs here, as a query, to spare a busy service.' },
-      { id: 'down', x: 925, y: 240, label: 'downstream systems', detail: 'Where routed and converted payments go next.' },
-      { id: 'ci', x: 290, y: 50, label: 'teamcity templates', detail: 'Configurable build, release, image and deploy pipelines. Deployments got 50% faster.' },
-      { id: 'ocp', x: 500, y: 60, label: 'openshift 4 · java 21', detail: 'Where the services run, after I migrated them from OpenShift 3 and Java 8 in about three weeks.' },
+      { id: 'sic', kind: 'client', x: 90, y: 200, label: 'swiss clearing (sic)', detail: 'The Swiss interbank clearing system, reached over raw TCP/IP rather than an HTTP API.' },
+      { id: 'clr', kind: 'client', x: 90, y: 390, label: 'other clearing + bank systems', detail: 'Other clearing systems and bank-side systems the engine routes between, for example Switzerland to Germany and back.' },
+      { id: 'gw', kind: 'edge', x: 300, y: 200, label: 'tcp/ip gateway', detail: 'My in-house replacement for a third-party intermediary: Netty over mTLS, signed messages, session login, 30-second heartbeats, framing, acknowledgments and reprocessing. It saved about €200K a year.' },
+      { id: 'mq', kind: 'queue', x: 300, y: 390, label: 'ibm mq', detail: 'Messaging with bank and clearing-side systems, wired through my IBM MQ consumer starter: integration by YAML.' },
+      { id: 'orch', kind: 'service', x: 470, y: 300, label: 'routing orchestrator', hub: true, detail: 'The heart of the engine: applies the routing rules that decide where each payment goes next.' },
+      { id: 'kafka', kind: 'queue', x: 650, y: 120, label: 'kafka', detail: 'One of the messaging layers: it carries events between the payment services after the orchestrator split, with idempotent producers from my starter library. About 35% more throughput.' },
+      { id: 'ign', kind: 'cache', x: 880, y: 120, label: 'ignite dedup cache', detail: 'Four nodes across two sites. Tracks the last offset sent per consumer group, topic and partition, so a replayed message can never pay twice. Shields about €1B in flows.' },
+      { id: 'conv', kind: 'service', x: 740, y: 280, label: 'mx → mt conversion', detail: 'Converts ISO 20022 MX messages to SWIFT MT for downstream systems.' },
+      { id: 'eod', kind: 'service', x: 580, y: 450, label: 'end-of-day settlement', detail: 'Reassembles out-of-order MX pages and publishes MT in sequence, with a database completeness check and an error route.' },
+      { id: 'down', kind: 'client', x: 900, y: 390, label: 'downstream systems', detail: 'Where routed and converted payments go next.' },
+      { id: 'ora', kind: 'store', x: 860, y: 500, label: 'oracle db', detail: 'The main relational store. The settlement completeness check runs here, as a query, to spare a busy service.' },
+      { id: 'ci', kind: 'infra', x: 90, y: 50, label: 'teamcity templates', detail: 'Configurable build, release, image and deploy pipelines. Deployments got 50% faster.' },
+      { id: 'ocp', kind: 'infra', x: 300, y: 50, label: 'openshift 4, java 21', detail: 'Where the services run, after I migrated them from OpenShift 3 and Java 8 in about three weeks.' },
     ],
-    edges: [['sic', 'gw', 'flow'], ['gw', 'kafka', 'flow'], ['clr', 'mq', 'flow'], ['mq', 'kafka', 'flow'], ['kafka', 'ign'], ['kafka', 'orch', 'flow'], ['kafka', 'conv', 'flow'], ['kafka', 'eod', 'flow'], ['eod', 'ora'], ['conv', 'down', 'flow'], ['orch', 'down', 'flow'], ['ci', 'ocp', 'deploy'], ['ocp', 'orch', 'deploy']],
+    edges: [
+      ['sic', 'gw', 'flow', 'raw tcp/ip, mtls'], ['clr', 'mq', 'flow'], ['gw', 'orch', 'flow', 'signed + acked'], ['mq', 'orch', 'flow', 'yaml-wired consumer'],
+      ['orch', 'kafka', 'flow', 'events'], ['kafka', 'ign', undefined, 'seen this offset?'], ['kafka', 'conv', 'flow'], ['kafka', 'eod', 'flow'],
+      ['conv', 'down', 'flow', 'mt out'], ['eod', 'ora', undefined, 'completeness check'], ['eod', 'down', 'flow', 'mt in sequence'],
+      ['ci', 'ocp', 'deploy', 'build + deploy'], ['ocp', 'orch', 'deploy', 'runs on'],
+    ],
     stats: [['20–30M', 'payments a day'], ['€200k', 'saved a year'], ['€1B', 'shielded from duplicates'], ['+35%', 'throughput'], ['−50%', 'deploy time']],
   },
   {
@@ -35,20 +49,20 @@ const maps: Map[] = [
     tab: 'bonaca, end to end',
     title: 'One engineer, every layer of a live product',
     nodes: [
-      { id: 'app', x: 90, y: 160, label: 'expo app', detail: 'React Native, live on Android with iOS in progress. TanStack Query with an encrypted on-device cache, and guard tests that enforce the design system.' },
-      { id: 'fb', x: 285, y: 60, label: 'firebase auth', detail: 'Phone OTP and Google sign-in. The backend swaps the Firebase token for its own JWTs with rotating refresh tokens, one phone per account.' },
-      { id: 'wear', x: 90, y: 470, label: "parent's wearable", detail: 'Fitbit, Garmin, Health Connect and more. The parent never has to open an app.' },
-      { id: 'spike', x: 285, y: 470, label: 'spike api', detail: 'The wearable aggregator. It sends record-change webhooks, and the backend pulls timeseries, sleep and workouts with a per-user JWT.' },
-      { id: 'proxy', x: 285, y: 280, label: 'bonaca.in proxy', detail: 'Every request, webhooks included, enters through a Vercel proxy that adds a shared secret. The server is never addressed directly.' },
-      { id: 'caddy', x: 480, y: 280, label: 'caddy tls', detail: 'Terminates TLS on the Google Cloud VM and reverse-proxies to the backend.' },
-      { id: 'be', x: 690, y: 280, label: 'spring boot monolith', hub: true, detail: 'One deployable, nine modules: auth, members, subscriptions, payment, wearable, metrics, monitoring, notifications, location. ArchUnit tests guard the module boundaries.' },
-      { id: 'db', x: 900, y: 400, label: 'cloud sql postgres', detail: 'Flyway migrations, private IP, daily backups and 7-day point-in-time recovery. Every change is rehearsed on UAT first.' },
-      { id: 'gcs', x: 900, y: 520, label: 'cloud storage', detail: 'Avatars behind signed URLs, a nightly metric archive and versioned backups.' },
-      { id: 'play', x: 900, y: 150, label: 'google play billing', detail: 'Purchases verified on the server through a PaymentProvider interface that also fits Apple in-app purchase.' },
-      { id: 'push', x: 690, y: 480, label: 'expo push + fcm', detail: "A push outbox with receipts carries a parent's insights to the family member's phone." },
-      { id: 'mon', x: 690, y: 70, label: 'logging + alerts', detail: 'Cloud Logging and Monitoring, with alert policies that email when something breaks.' },
+      { id: 'app', kind: 'client', x: 90, y: 290, label: 'expo app', detail: 'React Native, live on Android with iOS in progress. TanStack Query with an encrypted on-device cache, and guard tests that enforce the design system.' },
+      { id: 'fb', kind: 'ext', x: 290, y: 60, label: 'firebase auth', detail: 'Phone OTP and Google sign-in. The backend swaps the Firebase token for its own JWTs with rotating refresh tokens, one phone per account.' },
+      { id: 'wear', kind: 'client', x: 90, y: 460, label: "parent's wearable", detail: 'Fitbit, Garmin, Health Connect and more. The parent never has to open an app.' },
+      { id: 'spike', kind: 'ext', x: 290, y: 460, label: 'spike api', detail: 'The wearable aggregator. It sends record-change webhooks, and the backend pulls timeseries, sleep and workouts with a per-user JWT.' },
+      { id: 'proxy', kind: 'edge', x: 290, y: 290, label: 'bonaca.in proxy', detail: 'Every request, webhooks included, enters through a Vercel proxy that adds a shared secret. The server is never addressed directly.' },
+      { id: 'caddy', kind: 'edge', x: 490, y: 290, label: 'caddy tls', detail: 'Terminates TLS on the Google Cloud VM and reverse-proxies to the backend.' },
+      { id: 'be', kind: 'service', x: 680, y: 290, label: 'spring boot monolith', hub: true, detail: 'One deployable, nine modules: auth, members, subscriptions, payment, wearable, metrics, monitoring, notifications, location. ArchUnit tests guard the module boundaries.' },
+      { id: 'db', kind: 'store', x: 900, y: 370, label: 'cloud sql postgres', detail: 'Flyway migrations, private IP, daily backups and 7-day point-in-time recovery. Every change is rehearsed on UAT first.' },
+      { id: 'gcs', kind: 'store', x: 900, y: 495, label: 'cloud storage', detail: 'Avatars behind signed URLs, a nightly metric archive and versioned backups.' },
+      { id: 'play', kind: 'ext', x: 900, y: 180, label: 'google play billing', detail: 'Purchases verified on the server through a PaymentProvider interface that also fits Apple in-app purchase.' },
+      { id: 'push', kind: 'service', x: 480, y: 470, label: 'expo push + fcm', detail: "A push outbox with receipts carries a parent's insights to the family member's phone." },
+      { id: 'mon', kind: 'service', x: 680, y: 70, label: 'logging + alerts', detail: 'Cloud Logging and Monitoring, with alert policies that email when something breaks.' },
     ],
-    edges: [['app', 'fb'], ['app', 'proxy', 'flow'], ['proxy', 'caddy', 'flow'], ['caddy', 'be', 'flow'], ['wear', 'spike', 'flow'], ['spike', 'proxy', 'flow'], ['be', 'spike'], ['be', 'fb'], ['be', 'db'], ['be', 'gcs'], ['be', 'play'], ['be', 'mon'], ['be', 'push', 'flow'], ['push', 'app', 'flow']],
+    edges: [['app', 'fb', undefined, 'sign in'], ['app', 'proxy', 'flow', 'https + jwt'], ['proxy', 'caddy', 'flow'], ['caddy', 'be', 'flow'], ['wear', 'spike', 'flow'], ['spike', 'proxy', 'flow', 'webhooks'], ['be', 'spike'], ['be', 'fb'], ['be', 'db', undefined, 'flyway'], ['be', 'gcs'], ['be', 'play'], ['be', 'mon'], ['be', 'push', 'flow'], ['push', 'app', 'flow']],
     stats: [['650', 'commits in 6 months'], ['288', 'pull requests merged'], ['9', 'backend modules'], ['377', 'test files'], ['1', 'engineer']],
   },
   {
@@ -56,23 +70,36 @@ const maps: Map[] = [
     tab: 'how i work',
     title: 'Agents in parallel, humans on the decisions',
     nodes: [
-      { id: 'issue', x: 80, y: 300, label: 'issue', detail: 'Every change starts as a GitHub issue: 261 closed on Bonaca so far.' },
-      { id: 'plan', x: 250, y: 120, label: 'plan', detail: 'A planner agent drafts the approach; I make the calls on scope, architecture and trade-offs.' },
-      { id: 'wt', x: 450, y: 300, label: 'parallel worktrees', hub: true, detail: 'Several agents work at once, each in its own git worktree, so independent changes never collide.' },
-      { id: 'tdd', x: 650, y: 120, label: 'tests first', detail: 'A TDD agent writes the failing test first. Testcontainers for the backend, Jest for the app.' },
-      { id: 'review', x: 650, y: 480, label: 'review', detail: 'Code-review and security-audit passes on every change, verified against the code before merging.' },
-      { id: 'ci', x: 820, y: 300, label: 'ci', detail: 'Six GitHub Actions workflows: backend, mobile, web, dependencies, image scanning and secret scanning.' },
-      { id: 'ship', x: 930, y: 120, label: 'merge + deploy', detail: 'deploy.sh builds from main, /health reports the new git SHA, and rollback.sh is one command away.' },
-      { id: 'ctx', x: 250, y: 480, label: 'project memory', detail: 'CLAUDE.md, 8 agents and 30 skills hold the project rules, so every agent starts with the same context.' },
+      { id: 'issue', kind: 'client', x: 85, y: 300, label: 'issue', detail: 'Every change starts as a GitHub issue: 261 closed on Bonaca so far.' },
+      { id: 'plan', kind: 'service', x: 260, y: 120, label: 'plan', detail: 'A planner agent drafts the approach; I make the calls on scope, architecture and trade-offs.' },
+      { id: 'wt', kind: 'service', x: 460, y: 300, label: 'parallel worktrees', hub: true, detail: 'Several agents work at once, each in its own git worktree, so independent changes never collide.' },
+      { id: 'tdd', kind: 'service', x: 650, y: 120, label: 'tests first', detail: 'A TDD agent writes the failing test first. Testcontainers for the backend, Jest for the app.' },
+      { id: 'review', kind: 'service', x: 650, y: 470, label: 'review', detail: 'Code-review and security-audit passes on every change, verified against the code before merging.' },
+      { id: 'ci', kind: 'edge', x: 820, y: 300, label: 'ci', detail: 'Six GitHub Actions workflows: backend, mobile, web, dependencies, image scanning and secret scanning.' },
+      { id: 'ship', kind: 'service', x: 900, y: 120, label: 'merge + deploy', detail: 'deploy.sh builds from main, /health reports the new git SHA, and rollback.sh is one command away.' },
+      { id: 'ctx', kind: 'store', x: 260, y: 470, label: 'project memory', detail: 'CLAUDE.md, 8 agents and 30 skills hold the project rules, so every agent starts with the same context.' },
     ],
-    edges: [['issue', 'plan', 'flow'], ['plan', 'wt', 'flow'], ['ctx', 'wt'], ['ctx', 'plan'], ['wt', 'tdd', 'flow'], ['wt', 'review', 'flow'], ['tdd', 'ci', 'flow'], ['review', 'ci', 'flow'], ['ci', 'ship', 'flow'], ['ship', 'issue', 'deploy']],
+    edges: [['issue', 'plan', 'flow'], ['plan', 'wt', 'flow'], ['ctx', 'wt'], ['ctx', 'plan'], ['wt', 'tdd', 'flow'], ['wt', 'review', 'flow'], ['tdd', 'ci', 'flow', 'pr'], ['review', 'ci', 'flow'], ['ci', 'ship', 'flow'], ['ship', 'issue', 'deploy', 'next issue']],
     stats: [['8', 'custom agents'], ['30', 'skills'], ['12', 'worktrees in use'], ['6', 'ci workflows'], ['261', 'issues closed']],
   },
 ]
 
-const curve = (a: Node, b: Node) => {
-  const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y
-  return `M${a.x} ${a.y} Q${mx + dy * 0.12} ${my - dx * 0.12} ${b.x} ${b.y}`
+/** Where the line from `a` toward `b` leaves a's shape, plus a small gap. */
+function rim(a: Node, b: Node, gap: number) {
+  const [hw, hh] = SIZE[a.kind]
+  const dx = b.x - a.x, dy = b.y - a.y
+  const diamond = a.kind === 'queue' || a.kind === 'cache'
+  const t = 1 / (diamond ? Math.abs(dx) / hw + Math.abs(dy) / hh : Math.max(Math.abs(dx) / hw, Math.abs(dy) / hh))
+  const len = Math.hypot(dx, dy)
+  return [a.x + dx * t + (dx / len) * gap, a.y + dy * t + (dy / len) * gap]
+}
+
+/** A gently bowed arrow from shape edge to shape edge, and the point for its label. */
+const arrow = (a: Node, b: Node) => {
+  const [x1, y1] = rim(a, b, 4), [x2, y2] = rim(b, a, 8)
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1
+  const cx = mx + dy * 0.08, cy = my - dx * 0.08
+  return { d: `M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}`, lx: (mx + cx) / 2, ly: (my + cy) / 2 }
 }
 
 export function SystemMap() {
@@ -98,24 +125,29 @@ export function SystemMap() {
           <AnimatePresence mode="wait">
             <motion.div
               key={map.id}
-              className="smap__canvas blueprint"
+              className="smap__canvas"
               initial={still ? false : { opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.98 }}
               transition={{ duration: 0.35 }}
             >
               <svg viewBox="0 0 1000 560" className="smap__svg" aria-hidden="true">
+                <defs>
+                  <marker id="smap-head" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+                    <path d="M0 0 10 5 0 10z" fill="var(--color-accent)" />
+                  </marker>
+                </defs>
                 {map.edges.map(([f, t, kind], i) => {
-                  const d = curve(byId[f], byId[t])
+                  const { d } = arrow(byId[f], byId[t])
                   const lit = f === sel || t === sel
                   return (
                     <g key={f + t} className={`edge edge--${kind ?? 'link'}${lit ? ' is-lit' : ''}`}>
-                      <motion.path d={d} initial={still ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.8, delay: i * 0.05 }} />
-                      {kind === 'flow' && !still && [0, 1].map((k) => (
-                        <circle key={k} r={lit ? 5 : 3.5} className="edge__packet">
-                          <animateMotion dur={`${2.4 + (i % 3) * 0.4}s`} begin={`${k * 1.2 + i * 0.13}s`} repeatCount="indefinite" path={d} />
+                      <motion.path d={d} markerEnd="url(#smap-head)" initial={still ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.8, delay: i * 0.05 }} />
+                      {kind === 'flow' && !still && (
+                        <circle r={lit ? 4.5 : 3} className="edge__packet">
+                          <animateMotion dur={`${2.4 + (i % 3) * 0.4}s`} begin={`${i * 0.13}s`} repeatCount="indefinite" path={d} />
                         </circle>
-                      ))}
+                      )}
                     </g>
                   )
                 })}
@@ -124,13 +156,20 @@ export function SystemMap() {
                 <button
                   key={n.id}
                   type="button"
-                  className={`snode${n.hub ? ' snode--hub' : ''}${n.id === sel ? ' is-sel' : ''}`}
-                  style={{ left: `${n.x / 10}%`, top: `${(n.y / 560) * 100}%` }}
+                  className={`snode snode--${n.kind}${n.id === sel ? ' is-sel' : ''}`}
+                  style={{ left: `${n.x / 10}%`, top: `${(n.y / 560) * 100}%`, width: `${SIZE[n.kind][0] / 5}%`, height: `${SIZE[n.kind][1] / 2.8}%` }}
                   onClick={() => setSel(n.id)}
                   onPointerEnter={() => setSel(n.id)}
                   aria-pressed={n.id === sel}
-                >{n.label}</button>
+                ><span>{n.label}</span></button>
               ))}
+              <svg viewBox="0 0 1000 560" className="smap__svg smap__labels" aria-hidden="true">
+                {map.edges.map(([f, t, , label]) => {
+                  if (!label) return null
+                  const { lx, ly } = arrow(byId[f], byId[t])
+                  return <text key={f + t} x={lx} y={ly - 5} className={`edge__label${f === sel || t === sel ? ' is-lit' : ''}`}>{label}</text>
+                })}
+              </svg>
             </motion.div>
           </AnimatePresence>
         </div>
@@ -153,6 +192,10 @@ export function SystemMap() {
           <p className="smap__hint">Hover or tap any component to see what it does.</p>
         </aside>
       </div>
+
+      <ul className="smap__legend" aria-label="What the shapes mean">
+        {LEGEND.map(([k, l]) => <li key={k}><i className={`snode snode--${k}`} aria-hidden="true" />{l}</li>)}
+      </ul>
 
       <dl className="smap__stats">
         {map.stats.map(([v, k]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
