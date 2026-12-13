@@ -305,6 +305,7 @@ a:not(.btn):hover { text-decoration-color: var(--color-accent); }
 .edge .edge__head { fill: context-stroke; stroke: none; }
 .edge__packet { fill: var(--color-accent); }
 .edge:nth-child(3n) .edge__packet { fill: var(--chakra); }
+.edge .edge__packet--back { fill: var(--chakra); }
 .edge__label { font: 400 10px/1 var(--font-outlier); fill: var(--color-muted); text-anchor: middle; paint-order: stroke; stroke: var(--color-paper-2); stroke-width: 4px; }
 .edge__label.is-lit { fill: var(--color-accent); }
 .smap__labels { pointer-events: none; }
