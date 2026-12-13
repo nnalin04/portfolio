@@ -1,5 +1,5 @@
-import { useEffect, type CSSProperties } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import type { CSSProperties } from 'react'
+import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { useNaruto } from './naruto'
 
 // Test branch: a hidden-village night drawn from scratch. Original shapes only:
@@ -22,6 +22,46 @@ function Leaf() {
   )
 }
 
+// Faint ninja-tool wallpaper: kunai, shuriken, seal tags, a spiral and a brushed kanji.
+// Drawn from scratch, kept at a few percent opacity so it never competes with the content.
+const KUNAI = [{ x: 6, y: 58, r: 28 }, { x: 88, y: 64, r: -152 }, { x: 47, y: 86, r: 200 }]
+const STARS = [{ x: 18, y: 30, s: 1 }, { x: 76, y: 44, s: 0.7 }, { x: 60, y: 14, s: 0.55 }]
+const TAGS = [{ x: 93, y: 20, r: 6, k: '封' }, { x: 3, y: 14, r: -8, k: '忍' }]
+
+function Wallpaper({ y }: { y: MotionValue<number> }) {
+  return (
+    <motion.div className="wall" aria-hidden="true" style={{ y }}>
+      <svg className="wall__spiral" viewBox="-50 -50 100 100" style={{ left: '62%', top: '52%' }}>
+        <path d={SPIRAL} fill="none" />
+      </svg>
+      <span className="wall__kanji" style={{ left: '4%', top: '34%' }}>忍</span>
+      {KUNAI.map((k, i) => (
+        <svg key={i} className="wall__kunai" viewBox="0 0 24 84" style={{ left: `${k.x}%`, top: `${k.y}%`, rotate: `${k.r}deg` }}>
+          <path d="M12 0 18 30 12 37 6 30Z" />
+          <rect x="10.5" y="37" width="3" height="32" />
+          <circle cx="12" cy="76" r="6" fill="none" strokeWidth="2.4" />
+        </svg>
+      ))}
+      {STARS.map((s, i) => (
+        <svg key={i} className="wall__star" viewBox="0 0 24 24" style={{ left: `${s.x}%`, top: `${s.y}%`, scale: s.s, '--i': i } as CSSProperties}>
+          <path d="M12 0 15 9 24 12 15 15 12 24 9 15 0 12 9 9Z" />
+          <circle cx="12" cy="12" r="2.2" className="wall__hole" />
+        </svg>
+      ))}
+      {TAGS.map((t, i) => (
+        <span key={i} className="wall__tag" style={{ left: `${t.x}%`, top: `${t.y}%`, rotate: `${t.r}deg`, '--i': i } as CSSProperties}>{t.k}</span>
+      ))}
+    </motion.div>
+  )
+}
+
+// an Archimedean spiral, 3.5 turns
+const SPIRAL = 'M' + Array.from({ length: 120 }, (_, i) => {
+  const a = (i / 119) * Math.PI * 7
+  const r = 2 + (i / 119) * 44
+  return `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`
+}).join('L')
+
 export function NarutoWorld() {
   const { on } = useNaruto()
   const still = useReducedMotion()
@@ -30,17 +70,22 @@ export function NarutoWorld() {
   const near = useTransform(scrollY, [0, 1200], [0, 160])
   const moon = useTransform(scrollY, [0, 1200], [0, 120])
   const dim = useTransform(scrollY, [0, 700], [1, 0.32])
-
-  useSmokeOnHeadings(on && !still)
+  const wall = useTransform(scrollY, [0, 4000], [0, -140])
 
   if (!on) return null
   return (
+    <>
     <motion.div className="world" aria-hidden="true" style={{ opacity: dim }}>
       <motion.div className="world__moon" style={{ y: moon }} />
       <motion.svg className="world__layer" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice" style={{ y: far }}>
         <path className="world__far" d="M0 420 140 330 260 380 420 270 560 360 700 300 860 380 1000 290 1160 360 1300 300 1440 350V600H0Z" />
       </motion.svg>
       <motion.svg className="world__layer" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice" style={{ y: near }}>
+        {/* telegraph poles and sagging wires over the rooftops */}
+        <g className="world__wires">
+          {[150, 520, 900, 1280].map((x) => <path key={x} d={`M${x} 520V360M${x - 22} 372h44M${x - 16} 386h32`} />)}
+          <path d="M-20 380Q70 410 150 372T520 372T900 372T1280 372T1460 380M-20 394Q70 424 150 386T520 386T900 386T1280 386T1460 394" fill="none" />
+        </g>
         {/* rooftops of the village, with lanterns */}
         <path className="world__roofs" d="M0 520h60l30-26 30 26h40v-30l50-30 50 30v30h40l20-18 20 18h70l40-34 40 34h30v-46l60-36 60 36v46h50l26-20 26 20h80l46-38 46 38h40v-28l40-24 40 24v28h60l30-24 30 24h70l44-30 44 30h60V600H0Z" />
         {[95, 214, 455, 610, 790, 1015, 1210, 1350].map((x, i) => (
@@ -57,80 +102,9 @@ export function NarutoWorld() {
         </div>
       )}
     </motion.div>
+    <Wallpaper y={wall} />
+    </>
   )
-}
-
-/** The area the element's content actually covers (a heading's text, not its full-width box). */
-function contentRect(el: Element) {
-  if (el.tagName === 'H2') {
-    const r = document.createRange()
-    r.selectNodeContents(el)
-    return r.getBoundingClientRect()
-  }
-  return el.getBoundingClientRect()
-}
-
-/** Shadow-clone style smoke: round cloud puffs billow out around `el`, hold, then drift and fade, while `el` appears out of them. */
-export function poof(el: Element) {
-  const box = contentRect(el)
-  if (!box.width) return
-  const cloud = document.createElement('div')
-  cloud.className = 'poof'
-  cloud.setAttribute('aria-hidden', 'true')
-  Object.assign(cloud.style, { left: `${box.left + scrollX}px`, top: `${box.top + scrollY}px`, width: `${box.width}px`, height: `${box.height}px` })
-  const n = Math.round(Math.min(22, 8 + box.width / 70))
-  const base = Math.max(54, Math.min(120, box.height * 1.1))
-  for (let i = 0; i < n; i++) {
-    const p = document.createElement('span')
-    p.className = 'puff'
-    // spread puffs along the element, mostly on its edge, so the cloud wraps it
-    const t = n === 1 ? 0.5 : i / (n - 1)
-    const x = t * box.width + (Math.random() - 0.5) * base * 0.6
-    const y = box.height / 2 + (i % 2 ? -1 : 1) * box.height * (0.25 + Math.random() * 0.35)
-    const size = base * (0.7 + Math.random() * 0.7)
-    Object.assign(p.style, { left: `${x - size / 2}px`, top: `${y - size / 2}px`, width: `${size}px`, height: `${size}px` })
-    const dx = (x - box.width / 2) / box.width * 60 + (Math.random() - 0.5) * 30
-    const dy = (i % 2 ? -1 : 1) * (20 + Math.random() * 30)
-    // puffs stay opaque so they merge into one cloud; the cloud as a whole fades below
-    p.animate([
-      { transform: 'scale(0.05)' },
-      { transform: 'scale(1.08)', offset: 0.16 },
-      { transform: 'scale(1)', offset: 0.5 },
-      { transform: `translate(${dx}px, ${dy}px) scale(1.4)` },
-    ], { duration: 2200, delay: Math.random() * 140, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' })
-    cloud.appendChild(p)
-  }
-  document.body.appendChild(cloud)
-  cloud.animate([{ opacity: 1 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }], { duration: 2300, easing: 'ease-in', fill: 'both' })
-  el.animate([
-    { opacity: 0, filter: 'blur(10px)' },
-    { opacity: 0, filter: 'blur(10px)', offset: 0.3 },
-    { opacity: 1, filter: 'blur(0)' },
-  ], { duration: 900, easing: 'ease-out' })
-  setTimeout(() => cloud.remove(), 2800)
-}
-
-const POOF_TARGETS = '.section h2, .arc h3, .mission h3, .cap h3'
-
-/** Smoke the first time each heading, card or experience entry scrolls in, and on every case-file switch. */
-function useSmokeOnHeadings(enabled: boolean) {
-  useEffect(() => {
-    if (!enabled) return
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue
-        io.unobserve(e.target)
-        poof(e.target)
-      }
-    }, { threshold: 0.45 })
-    document.querySelectorAll(POOF_TARGETS).forEach((el) => io.observe(el))
-    const cf = document.querySelector('.cf')
-    const mo = new MutationObserver((recs) => {
-      for (const r of recs) r.addedNodes.forEach((n) => { if (n instanceof Element && n.classList.contains('cf__card')) { const h = n.querySelector('h3'); if (h) poof(h) } })
-    })
-    if (cf) mo.observe(cf, { childList: true })
-    return () => { io.disconnect(); mo.disconnect() }
-  }, [enabled])
 }
 
 const SEALS = ['rat', 'ox', 'tiger', 'hare', 'dragon', 'snake', 'horse', 'ram', 'monkey', 'bird', 'dog', 'boar']

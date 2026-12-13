@@ -425,7 +425,7 @@ a:not(.btn):hover { text-decoration-color: var(--color-accent); }
 .nnote em { color: var(--color-ink-2); }
 @media (max-width: 40rem) { .cf__card { padding: var(--space-md); } .cf-vis { padding: var(--space-md); } }
 
-/* naruto-world test branch: the hidden-village night, seals, sphere, shuriken, smoke */
+/* naruto-world test branch: the hidden-village night, seals, sphere, shuriken, wallpaper */
 :root { --world-night: oklch(14% 0.04 280); --world-far: oklch(22% 0.05 285); --world-stone: oklch(30% 0.04 60); --world-roof: oklch(10% 0.03 285); --world-leaf: oklch(72% 0.16 140); --world-moon: oklch(93% 0.05 85); }
 main, .footer, footer { position: relative; z-index: 1; }
 .world { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: clip; background: radial-gradient(120% 80% at 70% 10%, color-mix(in oklab, var(--color-accent) 10%, transparent), transparent 60%); }
@@ -439,11 +439,21 @@ main, .footer, footer { position: relative; z-index: 1; }
 .leaf { position: absolute; top: -40px; left: var(--x); color: var(--world-leaf); opacity: 0.55; scale: var(--s); animation: fall var(--d) linear var(--delay) infinite; }
 .leaf svg { display: block; animation: sway calc(var(--d) / 3) ease-in-out var(--delay) infinite alternate; }
 @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
-@keyframes sway { from { transform: translateX(calc(var(--sway) * -1)) rotate(-25deg); } to { transform: translateX(var(--sway)) rotate(25deg); } }
+.world__wires path { stroke: var(--world-roof); stroke-width: 3; }
+.world__wires path:last-child { stroke-width: 1.2; opacity: 0.8; }
 
-.poof { position: absolute; z-index: var(--z-tooltip); pointer-events: none; overflow: visible; filter: drop-shadow(0 0 1.5px var(--smoke-lo)) drop-shadow(0 6px 18px color-mix(in oklab, var(--world-night) 70%, transparent)); }
-.puff { position: absolute; border-radius: 50%; background: radial-gradient(circle at 40% 32%, var(--smoke-hi) 0 45%, var(--smoke-mid) 100%); will-change: transform; }
-:root { --smoke-hi: oklch(97% 0.01 280); --smoke-mid: oklch(84% 0.02 280); --smoke-lo: oklch(62% 0.03 280); }
+/* the wallpaper: ninja tools at a few percent opacity, behind everything */
+.wall { position: fixed; inset: -10vh 0; z-index: 0; pointer-events: none; overflow: clip; color: var(--world-moon); }
+.wall > * { position: absolute; opacity: var(--wall-a, 0.07); }
+.wall__spiral { width: min(52vw, 640px); translate: -50% -50%; stroke: currentColor; stroke-width: 1.6; --wall-a: 0.05; animation: spin 240s linear infinite; }
+.wall__kanji { font: 400 clamp(10rem, 22vw, 20rem)/1 var(--font-display); writing-mode: vertical-rl; --wall-a: 0.045; }
+.wall__kunai { width: clamp(22px, 2.4vw, 34px); fill: currentColor; stroke: currentColor; }
+.wall__star { width: clamp(40px, 4.5vw, 64px); fill: currentColor; animation: spin calc(40s + var(--i) * 15s) linear infinite; }
+.wall__hole { fill: var(--world-night); }
+.wall__tag { padding: 1.4em 0.5em 2.4em; font: 400 clamp(1.2rem, 2vw, 1.8rem)/1 var(--font-display); color: var(--world-night); background: var(--world-moon); border-top: 3px solid var(--color-accent); transform-origin: 50% 0; animation: flutter 5s ease-in-out calc(var(--i) * -2s) infinite alternate; --wall-a: 0.08; }
+@keyframes flutter { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@media (max-width: 40rem) { .wall__kanji, .wall__tag { display: none; } }
+@keyframes sway { from { transform: translateX(calc(var(--sway) * -1)) rotate(-25deg); } to { transform: translateX(var(--sway)) rotate(25deg); } }
 
 .seals { display: flex; align-items: baseline; gap: var(--space-sm); margin: 0; min-height: 2.6rem; }
 .seals__k { font: 400 0.75rem/1 var(--font-outlier); color: var(--color-muted); }
@@ -459,7 +469,7 @@ main, .footer, footer { position: relative; z-index: 1; }
 .kicursor:has(.shuriken) span { opacity: 0.5; }
 .kicursor.is-hot .shuriken { animation-duration: 0.35s; color: var(--chakra); }
 
-@media (prefers-reduced-motion: reduce) { .world__lantern, .sphere span, .shuriken, .poof { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .world__lantern, .sphere span, .shuriken, .wall__star, .wall__tag { animation: none; } }
 .finale { position: relative; }
 .tails { position: absolute; right: 8%; bottom: 10%; width: min(46vw, 560px); pointer-events: none; z-index: 0; overflow: visible; }
 .tail { fill: color-mix(in oklab, var(--color-accent) 70%, var(--color-accent-2)); opacity: clamp(0, calc(var(--p, 0) * 9 - var(--i)), 0.85); transform-origin: 0 0; scale: clamp(0.2, calc(var(--p, 0) * 9 - var(--i)), 1); filter: drop-shadow(0 0 12px var(--color-accent)); transition: opacity 0.2s, scale 0.3s var(--ease-out); animation: lick 1.6s ease-in-out calc(var(--i) * -0.18s) infinite alternate; }
