@@ -7,7 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 // from docs/ARCHITECTURE.md and the repo itself (2026-12-12).
 type Kind = 'client' | 'ext' | 'edge' | 'service' | 'store' | 'queue' | 'cache' | 'infra'
 type Node = { id: string; x: number; y: number; label: string; detail: string; kind: Kind; hub?: boolean }
-type Edge = [from: string, to: string, kind?: 'flow' | 'deploy', label?: string]
+type Edge = [from: string, to: string, kind?: 'flow' | 'deploy', label?: string, both?: boolean]
 type Map = { id: string; tab: string; title: string; nodes: Node[]; edges: Edge[]; stats: [string, string][] }
 
 // half width and half height of each shape, in viewBox units
@@ -26,20 +26,21 @@ const maps: Map[] = [
       { id: 'clr', kind: 'client', x: 90, y: 390, label: 'other clearing + bank systems', detail: 'Other clearing systems and bank-side systems the engine routes between, for example Switzerland to Germany and back.' },
       { id: 'gw', kind: 'edge', x: 300, y: 200, label: 'tcp/ip gateway', detail: 'My in-house replacement for a third-party intermediary: Netty over mTLS, signed messages, session login, 30-second heartbeats, framing, acknowledgments and reprocessing. It saved about €200K a year.' },
       { id: 'mq', kind: 'queue', x: 300, y: 390, label: 'ibm mq', detail: 'Messaging with bank and clearing-side systems, wired through my IBM MQ consumer starter: integration by YAML.' },
-      { id: 'orch', kind: 'service', x: 470, y: 300, label: 'routing orchestrator', hub: true, detail: 'The heart of the engine: applies the routing rules that decide where each payment goes next.' },
-      { id: 'kafka', kind: 'queue', x: 650, y: 120, label: 'kafka', detail: 'One of the messaging layers: it carries events between the payment services after the orchestrator split, with idempotent producers from my starter library. About 35% more throughput.' },
-      { id: 'ign', kind: 'cache', x: 880, y: 120, label: 'ignite dedup cache', detail: 'Four nodes across two sites. Tracks the last offset sent per consumer group, topic and partition, so a replayed message can never pay twice. Shields about €1B in flows.' },
-      { id: 'conv', kind: 'service', x: 740, y: 280, label: 'mx → mt conversion', detail: 'Converts ISO 20022 MX messages to SWIFT MT for downstream systems.' },
-      { id: 'eod', kind: 'service', x: 580, y: 450, label: 'end-of-day settlement', detail: 'Reassembles out-of-order MX pages and publishes MT in sequence, with a database completeness check and an error route.' },
-      { id: 'down', kind: 'client', x: 900, y: 390, label: 'downstream systems', detail: 'Where routed and converted payments go next.' },
-      { id: 'ora', kind: 'store', x: 860, y: 500, label: 'oracle db', detail: 'The main relational store. The settlement completeness check runs here, as a query, to spare a busy service.' },
+      { id: 'orch', kind: 'service', x: 480, y: 300, label: 'routing orchestrator', hub: true, detail: 'The heart of the engine. Every payment passes through it: it applies the routing rules, calls conversion and settlement, checks the dedup cache, and sends the result downstream.' },
+      { id: 'kafka', kind: 'queue', x: 480, y: 105, label: 'kafka', detail: 'One of the messaging layers: it carries events between the payment services after the orchestrator split, with idempotent producers from my starter library. About 35% more throughput.' },
+      { id: 'ign', kind: 'cache', x: 760, y: 85, label: 'ignite dedup cache', detail: 'Four nodes across two sites. Tracks the last offset sent per consumer group, topic and partition, so a replayed message can never pay twice. Shields about €1B in flows.' },
+      { id: 'conv', kind: 'service', x: 790, y: 195, label: 'mx → mt conversion', detail: 'Converts ISO 20022 MX messages to SWIFT MT for downstream systems.' },
+      { id: 'eod', kind: 'service', x: 760, y: 440, label: 'end-of-day settlement', detail: 'Reassembles out-of-order MX pages and publishes MT in sequence, with a database completeness check and an error route.' },
+      { id: 'down', kind: 'client', x: 915, y: 320, label: 'downstream systems', detail: 'Where routed and converted payments go next.' },
+      { id: 'ora', kind: 'store', x: 925, y: 505, label: 'oracle db', detail: 'The main relational store. The settlement completeness check runs here, as a query, to spare a busy service.' },
       { id: 'ci', kind: 'infra', x: 90, y: 50, label: 'teamcity templates', detail: 'Configurable build, release, image and deploy pipelines. Deployments got 50% faster.' },
       { id: 'ocp', kind: 'infra', x: 300, y: 50, label: 'openshift 4, java 21', detail: 'Where the services run, after I migrated them from OpenShift 3 and Java 8 in about three weeks.' },
     ],
     edges: [
-      ['sic', 'gw', 'flow', 'raw tcp/ip, mtls'], ['clr', 'mq', 'flow'], ['gw', 'orch', 'flow', 'signed + acked'], ['mq', 'orch', 'flow', 'yaml-wired consumer'],
-      ['orch', 'kafka', 'flow', 'events'], ['kafka', 'ign', undefined, 'seen this offset?'], ['kafka', 'conv', 'flow'], ['kafka', 'eod', 'flow'],
-      ['conv', 'down', 'flow', 'mt out'], ['eod', 'ora', undefined, 'completeness check'], ['eod', 'down', 'flow', 'mt in sequence'],
+      ['sic', 'gw', 'flow', 'raw tcp/ip, mtls', true], ['clr', 'mq', 'flow', undefined, true], ['gw', 'orch', 'flow', 'signed + acked', true], ['mq', 'orch', 'flow', 'yaml-wired consumer', true],
+      ['orch', 'kafka', 'flow', 'events', true], ['orch', 'ign', undefined, 'seen this offset?', true],
+      ['orch', 'conv', 'flow', 'mx in, mt back', true], ['orch', 'eod', 'flow', 'mx pages, mt back', true], ['eod', 'ora', undefined, 'completeness check', true],
+      ['orch', 'down', 'flow', 'routed payments'],
       ['ci', 'ocp', 'deploy', 'build + deploy'], ['ocp', 'orch', 'deploy', 'runs on'],
     ],
     stats: [['20–30M', 'payments a day'], ['€200k', 'saved a year'], ['€1B', 'shielded from duplicates'], ['+35%', 'throughput'], ['−50%', 'deploy time']],
@@ -62,7 +63,7 @@ const maps: Map[] = [
       { id: 'push', kind: 'service', x: 480, y: 470, label: 'expo push + fcm', detail: "A push outbox with receipts carries a parent's insights to the family member's phone." },
       { id: 'mon', kind: 'service', x: 680, y: 70, label: 'logging + alerts', detail: 'Cloud Logging and Monitoring, with alert policies that email when something breaks.' },
     ],
-    edges: [['app', 'fb', undefined, 'sign in'], ['app', 'proxy', 'flow', 'https + jwt'], ['proxy', 'caddy', 'flow'], ['caddy', 'be', 'flow'], ['wear', 'spike', 'flow'], ['spike', 'proxy', 'flow', 'webhooks'], ['be', 'spike'], ['be', 'fb'], ['be', 'db', undefined, 'flyway'], ['be', 'gcs'], ['be', 'play'], ['be', 'mon'], ['be', 'push', 'flow'], ['push', 'app', 'flow']],
+    edges: [['app', 'fb', undefined, 'sign in', true], ['app', 'proxy', 'flow', 'https + jwt', true], ['proxy', 'caddy', 'flow', undefined, true], ['caddy', 'be', 'flow', undefined, true], ['wear', 'spike', 'flow'], ['spike', 'proxy', 'flow', 'webhooks'], ['be', 'spike', undefined, undefined, true], ['be', 'fb', undefined, undefined, true], ['be', 'db', undefined, 'flyway', true], ['be', 'gcs', undefined, undefined, true], ['be', 'play', undefined, undefined, true], ['be', 'mon'], ['be', 'push', 'flow'], ['push', 'app', 'flow']],
     stats: [['650', 'commits in 6 months'], ['288', 'pull requests merged'], ['9', 'backend modules'], ['377', 'test files'], ['1', 'engineer']],
   },
   {
@@ -95,8 +96,8 @@ function rim(a: Node, b: Node, gap: number) {
 }
 
 /** A gently bowed arrow from shape edge to shape edge, and the point for its label. */
-const arrow = (a: Node, b: Node) => {
-  const [x1, y1] = rim(a, b, 4), [x2, y2] = rim(b, a, 8)
+const arrow = (a: Node, b: Node, both = false) => {
+  const [x1, y1] = rim(a, b, both ? 8 : 4), [x2, y2] = rim(b, a, 8)
   const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1
   const cx = mx + dy * 0.08, cy = my - dx * 0.08
   return { d: `M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}`, lx: (mx + cx) / 2, ly: (my + cy) / 2 }
@@ -137,15 +138,20 @@ export function SystemMap() {
                     <path d="M0 0 10 5 0 10z" fill="var(--color-accent)" />
                   </marker>
                 </defs>
-                {map.edges.map(([f, t, kind], i) => {
-                  const { d } = arrow(byId[f], byId[t])
+                {map.edges.map(([f, t, kind, , both], i) => {
+                  const { d } = arrow(byId[f], byId[t], both)
                   const lit = f === sel || t === sel
                   return (
                     <g key={f + t} className={`edge edge--${kind ?? 'link'}${lit ? ' is-lit' : ''}`}>
-                      <motion.path d={d} markerEnd="url(#smap-head)" initial={still ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.8, delay: i * 0.05 }} />
+                      <motion.path d={d} markerEnd="url(#smap-head)" markerStart={both ? 'url(#smap-head)' : undefined} initial={still ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.8, delay: i * 0.05 }} />
                       {kind === 'flow' && !still && (
                         <circle r={lit ? 4.5 : 3} className="edge__packet">
                           <animateMotion dur={`${2.4 + (i % 3) * 0.4}s`} begin={`${i * 0.13}s`} repeatCount="indefinite" path={d} />
+                        </circle>
+                      )}
+                      {kind === 'flow' && both && !still && (
+                        <circle r={lit ? 4.5 : 3} className="edge__packet edge__packet--back">
+                          <animateMotion dur={`${2.4 + (i % 3) * 0.4}s`} begin={`${i * 0.13 + 1.2}s`} repeatCount="indefinite" path={d} keyPoints="1;0" keyTimes="0;1" calcMode="linear" />
                         </circle>
                       )}
                     </g>
@@ -164,9 +170,9 @@ export function SystemMap() {
                 ><span>{n.label}</span></button>
               ))}
               <svg viewBox="0 0 1000 560" className="smap__svg smap__labels" aria-hidden="true">
-                {map.edges.map(([f, t, , label]) => {
+                {map.edges.map(([f, t, , label, both]) => {
                   if (!label) return null
-                  const { lx, ly } = arrow(byId[f], byId[t])
+                  const { lx, ly } = arrow(byId[f], byId[t], both)
                   return <text key={f + t} x={lx} y={ly - 5} className={`edge__label${f === sel || t === sel ? ' is-lit' : ''}`}>{label}</text>
                 })}
               </svg>
