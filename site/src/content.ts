@@ -13,7 +13,7 @@ export const roles = ['payment rails', 'ai agents', 'mobile apps', 'cloud infra'
 export const scouter = [
   ['transactions a day through the engine i worked on', '20–30M'],
   ['saved a year by my swiss clearing gateway', '€200k'],
-  ['in payments shielded from duplicates', '€1B'],
+  ['duplicate payments, stopped at source', 'sealed'],
   ['years in production', '6'],
 ]
 
@@ -29,7 +29,7 @@ export const capabilities = [
 export const powerLevels = [
   { value: '20–30M', unit: 'a day', what: 'cross-border payments through the Deutsche Bank routing engine I worked on' },
   { value: '€200k', unit: 'a year', what: 'saved by my in-house TCP/IP gateway to Swiss clearing, replacing a vendor' },
-  { value: '€1B', unit: 'protected', what: 'in payment flows guarded by the Kafka and Ignite dedup layer I designed' },
+  { value: 'sealed', unit: 'duplicates', what: 'replayed Kafka messages can no longer pay twice, thanks to the Ignite dedup layer I designed' },
   { value: '35', unit: '%', what: 'more throughput after splitting the payment orchestrator over Kafka' },
   { value: '40', unit: '%', what: 'less messaging-integration effort with my starter libraries, now the org standard' },
   { value: '50', unit: '%', what: 'faster deployments from configurable TeamCity templates' },
